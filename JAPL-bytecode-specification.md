@@ -23,7 +23,7 @@ JAPL bytecode consists of several parts:
 Every list is to be serialized the same way:
 1. A word indicating that it is a list
 2. Length of a single element of the list in number of bytes (uint32 memcopied)
-  - The actual type depends on context, since the bytecode is well defined
+    - The actual type depends on context, since the bytecode is well defined
 3. Number of elements of the list (uint32 memcopied)
 4. All elements of the list
 
@@ -36,18 +36,18 @@ maybe sha2 is fast enough?
 Should contain the following information:
 
 1. hash of this entire file besides this hash itself
-  - checked at the end
+    - checked at the end
 2. JAPL git commit (inserted during compilation of the compiler/vm; (20 bytes)
-  - for debugging purposes only
+    - for debugging purposes only
 3. JAPL version number (list of char)
-  - different version number means that the bytecode should be discarded
+    - different version number means that the bytecode should be discarded
 4. full path of the source file (list of char)
-  - only as debugging information
+    - only as debugging information
 5. hash of source file
-  - a good way of checking for changed source files (hashing can be done while reading the source file from the disk)
-  - can also identify source files, when the timestamp is recent without name/full path which can be changed without affecting the resulting bytecode (besides the header)
+    - a good way of checking for changed source files (hashing can be done while reading the source file from the disk)
+    - can also identify source files, when the timestamp is recent without name/full path which can be changed without affecting the resulting bytecode (besides the header)
 6. timestamp of hash creation
-  - if too old, it will not be used for caching
+    - if too old, it will not be used for caching
 
 # Object
 
@@ -56,7 +56,7 @@ Should contain the following information:
 The components encoded are:
 
 - constants
-  - list of references to objects
+    - list of references to objects
 - code
-  - list of instructions
+    - list of instructions
 - line information
