@@ -39,7 +39,7 @@ SHA256 hashes are computed incrementally (during reading from the disk) and chec
 
 Scopes are opened with a word "open", followed by what is being opened. Then they can contain other scopes, lists, hashes or other data. They are closed with a word "close", followed by what is being closed. The info on what is being closed is just a sanity check for the (de)serializer, which should check it and crash if it doesn't match, like in XML (you can't <b><i>text</b></i>).
 
-Scopes can be of two types. High level scopes can only contain other scopes. Low level scopes can only contain a single piece of data, which has a length and type defined by the scope word. Note that low level scopes can contain high level scopes, if they contain a set.
+Scopes can be of two types. High level scopes can only contain other scopes. Low level scopes can only contain a single piece of data, which has a length and type defined by the scope word. Note that low level scopes can contain high level scopes indirectly, when their data type is a set.
 
 # Special words
 
