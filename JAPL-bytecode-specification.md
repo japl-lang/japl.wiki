@@ -58,6 +58,8 @@ Words are a single byte indication on what will follow.
 
 - 0x20 Header
 - 0x21 Chunk
+- 0x22 Object
+- 0x23 Body
 
 ## Low level scopes (0x40-0x9F):
 
