@@ -8,12 +8,7 @@ Unfinished specification attempt for the JAPL bytecode.
 3. When a malloc would be necessary to implement a (de)serializer, always know the size first
 4. Should not prioritize portability - it is not meant to be a way of distributing code
 5. Should allow easy caching - unchanged source should not need recompiling
-
-JAPL bytecode consists of several parts:
-
-- header
-- object list
-- chunk list
+6. This document should follow a rough grammar specification. Later, specific grammar specification can be suggested.
 
 # Lists
 
