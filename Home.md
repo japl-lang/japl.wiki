@@ -1,6 +1,6 @@
 # The JAPL Manual
 
-**Authors**: Mattia Giambirtone, Productive2 (TODO)
+**Authors**: Mattia Giambirtone, Productive2
 
 ## About
 This document is meant to be a specification for the JAPL programming language and its ecosystem such as compiler toolchain, the bytecode structure and EBNF grammar
@@ -9,7 +9,7 @@ This document is meant to be a specification for the JAPL programming language a
 ## Index
 
 - [[JAPL bytecode specification]]
-- [[JAPL grammar specification]] (TODO)
+- [[JAPL grammar specification]] 
 - [[JAPL compiler specification]] (TODO)
 - [[JAPL VM specification]] (TODO)
 
