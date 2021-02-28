@@ -10,96 +10,103 @@ Beyond basic EBNF, a few extra rules can be laid out for this documment.
 
 - `(x)*` means zero or more `x`s
 - `(x)+` means one or more `x`s
-- `(x)?` means zero or one `x` (not ambiguous, because `? special character ?` always has the first question mark not suffixed to anything)
+- `(x)?` means zero or one `x`
+- `(.)` is a catch-all and matches anything but newlines
+- `(!)` behaves like `(.)`, but matches anything (including newlines) until it finds the terminal defined after it. For example, `(!) '*/'` will match everything until the literal character sequence `*/` is encountered
+- `[x]` means a comma-separated list of non-terminals 
 
 ## Language specification
 
 __Note__: This document is not meant to be exhaustive on its own, as most higher-level concepts of the language will be treated informally.
 
 The highest-level structure in JAPL is the program. A program is composed by one or more declarations.
-Statements can be of different types and are defined as follows:
 
 ```
-program = (declaration | comment)*
-comment = single line comment | multi line comment
-single line comment = '//', ? anything but a newline ?, '\n'
-multi line comment = '/*', ? anything, with nested multiline comments allowed ?, ? matching '*/' ?
+program = (decl)*
+comment = singleLineComment | multiLineComment
+singleLineComment = '//'(.)*
+multiLineComment = '/*' (!) '*/'
+```
+__Note__: Multiline comments can be nested (such as `/* this /* that */ some stuff*/`), but leaving an unterminated `/*` is a syntax error
+
+### Declarations
+
+A declaration is the highest-precedence statement and is defines as follows:
+
+```
+decl = varDecl | funDecl | classDecl | statement
 ```
 
+JAPL currently has 3 types of declarations:
+- **Variable declarations** declare a name in the current scope and bind it to a value.
+
+  They are identified by the use of the `var` keyword, like `var x = 4;`.
+  If the variable isn't initialized when it is declared, it automatically assumes the value `nil`, like in `var y;`.
+   ```
+   varDecl = 'var' identifier ('=' expression)? ';'
+   ```
+- **Function declarations** declare a name in the current scope and bind it to a function.
+
+  They are identified by the use of the `fun` keyword, optionally followed by a parenthesized list of
+  positional and/or keyword arguments . For example, `fun f() {}` is a function declaration.
+  ```
+  funDecl = 'fun' identifier ('(' [identifier ('=' expression)?] ')')? '{' statement '}'
+  ```
+  __Note__: Functions with no arguments can omit the parentheses, like in `fun f {}`
+
+  __Note__: When an argument is defined as a keyword argument, all the arguments after it
+  will have to be keyword ones as well to avoid order ambiguity when compiling the function
+
+- **Class declarations** declare a name in the current scope and bind it to a class.
+  TODO
+ 
 ### Statements
 
-A declaration is a variable declaration, a function declaration or a statement.
+A statement can be an expression statement, a block statement, a control flow statement or a looping statements.
 
 ```
-declaration = variable declaration | function declaration | statement
-```
-
-A variable declaration is identified by the use of the `var` keyword. For example, `var x = 4;`.
-
-```
-variable declaration = 'var', identifier, '=', expression, ';'
-```
-
-A function declaration is identified by the use of the `fun` keyword. For example, `fun f() {}`.
-
-```
-function declaration = 'fun', identifier, '(', (identifier)*, ')', block statement (* TODO: named args, varargs, default values *)
-```
-
-TODO: class statements
-
-A statement can be an expression statement, a block statement, or other control flow or looping statements.
-
-```
-statement = expression statement | block statement | if statement | while statement | for statement | return statement (* TODO: break? *)
+stmt = exprStmt | blockStmt | ifStmt | whileStmt | forStmt | returnStmt | breakStmt | continueStmt
 ```
 
 An expression statement is an expression followed by a semicolon.
 
 ```
-expression statement = expression, ';'
+exprStmt = expression ';'
 ```
 
 A block statement is a list of declarations enclosed in curly braces.
 
 ```
-block statement = '{', declaration *, '}'
+blockStmt = '{' decl* '}'
 ```
 
-An if statement is identified by the `if` keyword. It may have an `else` clause identified by the `else` keyword too.
+An if statement is identified by the `if` keyword. It may also have an `else` clause, identified by the `else` keyword.
 
 ```
-if statement = 'if', '(', expression, ')', statement, ('else', statement)?
+ifStmt = 'if' '(' expression ')' statement ('else' statement)?
 ```
 
 A while statement is identified by the `while` keyword.
 
 ```
-while statement = 'while', '(', expression, ')', statement
+whileStmt = 'while' '(' expression ')' statement
 ```
 
-A for statement is identified by the `for` keyword. It has three optional "parameters", the initializer, the condition and the increment.
+A for statement is identified by the `for` keyword. It has three optional "parameters" (like C for loops), the initializer, the condition and the increment (all of which are optional).
+The initializer is executed at the beginning of the loop and must be a variable declaration. The second parameter is the condition, which is checked at the beginning of every iteration and makes the loop run if it evaluates to a truthy value (a truthy value is a value that is considered to be `true` when converted to a boolean). The third parameter, the increment, is run at the end of every iteration and can be any expression.
 
 ```
-for statement = 'for', '(', initializer, condition?, ';', increment?, ')', statement
-initializer = declaration | ';'
-condition = expression
-increment = expression
+forStmt = 'for', '(', (varDecl|) ';' expression ';' expression? ')' statement
 ```
 
 ### Expressions
 
-There are many valid expressions in JAPL. Their precedence can be defined using EBNF.
+
+An assignment is the lowest precedence expression.
+
 
 ```
-expression = assignment
-```
-
-An assignment is the lowest precedence expression. In a recursive descent implementation, first consuming
-an or expression, and then if the next token is `'='` checking if it is was an identifier (chain with periods) is suggested.
-
-```
-assignment = ((identifier, '.')* identifier '=' assignment) | or expression
+assignExpr = ((identifier, '.')* identifier '=' expression) | or expression
 ```
 
 An or expression is left associative (TODO, split grammar spec into syntax spec and semantic spec and specify this associativity, which is not obvious from EBNF)
