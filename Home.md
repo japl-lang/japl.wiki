@@ -12,6 +12,7 @@ This document is meant to be a specification for the JAPL programming language a
 - [[JAPL grammar specification]] 
 - [[JAPL compiler specification]] (TODO)
 - [[JAPL VM specification]] (TODO)
+- [[JAPL type specification]] (TODO)
 
 
 **Last Updated: 28/02/2021 11:37 AM GMT+1**
