@@ -1,8 +1,25 @@
-# About
+# JAPL grammar specification
 
-This document is meant to give a non-ambiguous specification of JAPL's syntax using a grammar known as [EBNF](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form) (Extended BNF).
+This document is meant to give a non-ambiguous specification of JAPL's syntax using a grammar known as [EBNF](https://en.wikipedia.org/wiki/Extended_Backus%E2%80%93Naur_form) (Extended BNF) and its semantics.
 
-This document is a work in progress.
+This document is a work in progress. The current implementation does not yet conform to this specification. Not conforming to this specification is considered a bug.
+
+## Missing sections
+
+Some language concepts are entirely undefined (in this manual) as of now. Some notable ones are:
+- Scope, closures
+- Lambdas
+- Integer division
+- Bitwise operations
+- OOP (classes, prototypes, inheritance, constructors)...
+- Collections
+  - Lists (`[ elem1, elem2]`)
+  - Tables (`{ elem1 = elem2 }`)
+  - Tuples (`return x, y`; `x, y = someFun()`; `var x, y = someFun();`; `("h", 2)`)
+- Dot operation
+- Named arguments when calling
+- Return, break and continue statements
+- Global or local variable undef/del
 
 ## Definitions
 
@@ -19,25 +36,50 @@ Beyond basic EBNF, a few extra rules can be laid out for this documment.
 
 __Note__: This document is not meant to be exhaustive on its own, as most higher-level concepts of the language will be treated informally.
 
+### JAPL source code
+
+JAPL source code can be stored in utf-8 (without BOM) encoded files with lf (`\n`) line endings. The source code is the main vector of distribution of JAPL programs. The read-eval-print loop is also a valid way to execute JAPL code.
+
+### Comments
+
+Single line comments start with a double slash (`//`) and end with a newline `\n`.
+Multiline comments start with a slash and an asterisk (`/*`), and end with a (matching) asterisk and a slash (`*/`). They can be nested indefinitely.
+
+### Whitespace
+
+JAPL does not care about your use of whitespace. Spaces, newlines, return carriages and tabs are all considered whitespace (only `\n` has some meaning when debugging). However,
+whitespace separates tokens. Whitespace is not indicated in the syntax defintion, howeverit is important.
+
+__Tip__: As a general rule of thumb, when two tokens mean something when they are not separated by a space, JAPL will probably read them as one.
+
+### Character classes
+
+Important character classes are defined below.
+
+```
+
+digit = ? 0-9 ?
+letter = ? a-z A-Z ?
+```
+
+### The program
+
 The highest-level structure in JAPL is the program. A program is composed by one or more declarations.
 
 ```
 program = (decl)*
-comment = singleLineComment | multiLineComment
-singleLineComment = '//'(.)*
-multiLineComment = '/*' (!) '*/'
 ```
-__Note__: Multiline comments can be nested (such as `/* this /* that */ some stuff*/`), but leaving an unterminated `/*` is a syntax error
 
 ### Declarations
 
-A declaration is the highest-precedence statement and is defines as follows:
+A declaration encompasses all statements and all the different kinds of declarations and is defines as follows:
 
 ```
 decl = varDecl | funDecl | classDecl | statement
 ```
 
 JAPL currently has 3 types of declarations:
+
 - **Variable declarations** declare a name in the current scope and bind it to a value.
 
   They are identified by the use of the `var` keyword, like `var x = 4;`.
@@ -49,6 +91,8 @@ JAPL currently has 3 types of declarations:
 
   They are identified by the use of the `fun` keyword, optionally followed by a parenthesized list of
   positional and/or keyword arguments . For example, `fun f() {}` is a function declaration.
+  When they are given default values, the expressions given are evaluated only once,
+  in the (outside) scope of where the function is declared.
   ```
   funDecl = 'fun' identifier ('(' [identifier ('=' expression)?] ')')? '{' statement '}'
   ```
@@ -56,9 +100,6 @@ JAPL currently has 3 types of declarations:
 
   __Note__: When an argument is defined as a keyword argument, all the arguments after it
   will have to be keyword ones as well to avoid order ambiguity when compiling the function
-
-- **Class declarations** declare a name in the current scope and bind it to a class.
-  TODO
  
 ### Statements
 
@@ -101,100 +142,123 @@ forStmt = 'for', '(', (varDecl|) ';' expression ';' expression? ')' statement
 
 ### Expressions
 
+__Note__: The expressions are defined in a way to suit recursive descent parsers. The lowest precedence ones come first.
+
+__Important__: All binary expressions are left associative.
+
+```
+expression = assignExpr
+```
 
 An assignment is the lowest precedence expression.
 
 
 ```
-assignExpr = ((identifier, '.')* identifier '=' expression) | or expression
+assignExpr = ((identifier, '.')* identifier '=')* orExpression
 ```
 
-An or expression is left associative (TODO, split grammar spec into syntax spec and semantic spec and specify this associativity, which is not obvious from EBNF)
+An or expression is not only left associative, but also short circuiting (when the left handside is true, do not evaluate the right hand side). If the left hand side is truthy, or expressions evaluate to the left hand side, otherwise the right hand side.
 
 ```
-or expression = and expression, ('or', and expression)*
+orExpression = andExpression, ('or', andExpression)*
 ```
 
-An and expression is higher precedence than or expressions.
+An and expression is higher precedence than or expressions. It is also left associative and short circuiting. If the left hand side is not truthy, and expressions evaluate to the left hand side, otherwise the right hand side.
 
 ```
-and expression = equality, ('and', equality)*
+andExpression = equality, ('and', equality)*
 ```
 
-Equality, for example `3 == 5` or `1 != 1`.
+Equality, for example `3 == 5` or `1 != 1`. Left associative. They evaluate to booleans. They have value semantics on simple types (booleans, number types...) and on strings. On other types they have reference semantics.
 
 ```
 equality = comparison (('==' | '!='), comparison)*
 ```
 
-Comparison, for example `2 < 4`.
+Comparison, for example `2 < 4`. Comparisons evaluate to the right hand side when they are true, otherwise they evaluate to false. When either hand side of a comparison is false, they must evaluate to false. When both sides of a comparison operator are number-like, they compare their numerical value. When both sides of a comparison operator are list-like (e.g. strings) they (TODO: discuss this) compare the two from the start to the end (e.g. strings as char lists, comparing the utf-8 byte(s) one by one).
 
 ```
 comparison = as expression (comparison operator, as expression)*
 comparison operator = '<' | '>' | '<=', '>='
 ```
 
-As expression, for example `a as b`.
+As expression, for example `a as b`. Cannot be chained. TODO: define behaviour and valid left/right hand sides.
 
 ```
-as expression = is expression ('as', is expression)? (* TODO: should chaining be allowed?, the right hand side expression semantically must evaluate to a type? *)
+as expression = is expression ('as', is expression)?
 ```
 
-Is expression, for example `a is b`.
+Is expression, for example `a is b`. Equality, but compares by reference. TODO: define behaviour more specifically.
 
 ```
 is expression = term ('is', term)*
 ```
 
-Terms (think addition, subtraction).
+Terms (think addition, subtraction). Left associative. Addition can also concatenate strings. Otherwise they work on numbers.
 
 ```
 term = factor, (term operator, factor)*
 term operator = '+' | '-'
 ```
 
-TODO: binary operators
-
-Factor (think multiplication, division, modulo).
+Factor (think multiplication, division, modulo). Multiplication works with strings and integers (`"a" * 8 == "aaaaaaaa" //is true`). Otherwise they work on numbers.
 
 ```
 factor = exponentiation, (factor operator, exponentiation)*
 factor operator = '*', '/', '%'
 ```
 
-TODO: integer division, binary operators
-
-Exponentiation.
+Exponentiation. Left associative. Only works on numbers.
 
 ```
-exponentiation = call, ('**', call)* (* TODO: ** or ^ *)
+exponentiation = call, ('**', call)*
 ```
 
-Function call. TODO: semantically the left hand expression must evaluate to a callable type (function, native or class or prototype?). Create a type specification.
+Function call. Only works on callable types (functions, natives and different object types that can be constructed).
 
 ```
-call = primary, ('(', argument list?, ')' )?
+call = primary, ('(', argumentList?, ')' )?
+argumentList = argument, (',', argument)*
+argument = expression
 ```
-
-TODO: insert new precedence for the dot operation (between primary and call)
 
 ```
 primary = number | identifier | string | group
 group = '(', expression, ')'
-string = '"', ? any character but '"' ?, '"' (* TODO: define valid string escape sequences, multiline strings, make regular strings single line *)
-number = digit+, ('.', digit+)? (* TODO: let's allow e(num) at the end *)
-digit = ? 0-9 ?
 identifier = letter, identchar* (* TODO: can identifiers start with an underscore? *)
-letter = ? a-z A-Z ?
 identchar = letter | digit | '_'
+number = digit+, ('.', digit+)?, ('e', digit+)?
 ```
 
-TODO: move number, identifier, string in a special place
+### Strings
 
-TODO: missing grammar for: lists `[ elem1, elem2 ]`, tables `{ elem1 = elem2 }`, tuples (I was thinking about making return statements and assignments/var declarations aware of them syntactically to create them without parentheses, and otherwise use parentheses with commas inside). Break, continue, global/local del, return might be missing.
+Strings can be roughly defined like this:
 
-TODO: define how whitespace behaves
+```
+string = singleLineString | multiLineString
+singleLineString = '"', ? any character but '"' or a '\n' ?, '"'
+multiLineString = '"""', ? any character sequence, but '"""' ?, '"""'
+```
 
-TODO: missing oop elements (classes, prototypes)
+Additional considerations:
 
-TODO: missing lambdas
+- multi line strings may contain newlines defined by `\n`.
+- Strings will not contain any other ascii control character (ascii codes 0 to 31) other than newlines in multi line strings. Any such character must raise a compiler error.
+- The following string escape sequences must work:
+  - `\b` Backspace (hex 08)
+  - `\e` Escape (hex 1b)
+  - `\f` Form feed (hex 0C)
+  - `\n` Line feed (hex 0a)
+  - `\r` Carriage return (hex 0d)
+  - `\t` Tab (hex 09)
+  - `\\` Backslash (hex 5c)
+  - `\'` Apostrophe (hex 27) (if we ever allow strings with single quotes)
+  - `\"` Quoation mark (hex 22)
+  - `\0` Represents a null byte (hex 00)
+  - `\xHH` Represents a byte of hex value of HH
+  - `\uxxxx` Represents a utf8 16 bits hex value
+  - `\Uxxxxxxxx` Represents a utf8 32 bits hex value
+
+__Note__: Invalid escape sequences must be recognized as compiler errors, and must not allow the execution of code.
+
+__Note__: When files are read/written and text is printed/read from the console on windows, `\n` gets replaced by `\r\n` (or vice versa), so that the JAPL side always deals with `\n` only. This behavior should be a thing of the standard library, and optional.
