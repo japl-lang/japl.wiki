@@ -31,6 +31,7 @@ Beyond basic EBNF, a few extra rules can be laid out for this documment.
 - `(.)` is a catch-all and matches anything but newlines
 - `(!)` behaves like `(.)`, but matches anything (including newlines) until it finds the terminal defined after it. For example, `(!) '*/'` will match everything until the literal character sequence `*/` is encountered
 - `[x]` means a comma-separated list of non-terminals 
+- `x-y` indicates a range. The elements of the range are determined by either lexicographical order (like in `a-z`) or numerical order (such as `0-9`)
 
 ## Language specification
 
@@ -38,7 +39,7 @@ __Note__: This document is not meant to be exhaustive on its own, as most higher
 
 ### JAPL source code
 
-JAPL source code can be stored in utf-8 (without BOM) encoded files with lf (`\n`) line endings. The source code is the main vector of distribution of JAPL programs. The read-eval-print loop is also a valid way to execute JAPL code.
+JAPL source code can be stored in utf-8 (without BOM) encoded files with LF (`\n`) line endings. The source code is the main vector of distribution of JAPL programs. The read-eval-print loop is also a valid way to execute JAPL code.
 
 ### Comments
 
@@ -47,8 +48,8 @@ Multiline comments start with a slash and an asterisk (`/*`), and end with a (ma
 
 ### Whitespace
 
-JAPL does not care about your use of whitespace. Spaces, newlines, return carriages and tabs are all considered whitespace (only `\n` has some meaning when debugging). However,
-whitespace separates tokens. Whitespace is not indicated in the syntax defintion, howeverit is important.
+JAPL does not care about the use of whitespaces. Spaces, newlines, return carriages and tabs are all considered whitespace (only `\n` has some meaning when debugging). However,
+whitespaces separate tokens. The whitespace is not indicated in the syntax defintion, however it is important.
 
 __Tip__: As a general rule of thumb, when two tokens mean something when they are not separated by a space, JAPL will probably read them as one.
 
@@ -72,7 +73,7 @@ program = (decl)*
 
 ### Declarations
 
-A declaration encompasses all statements and all the different kinds of declarations and is defines as follows:
+A declaration encompasses all statements and all the different kinds of declarations and is defined as follows:
 
 ```
 decl = varDecl | funDecl | classDecl | statement
@@ -103,7 +104,7 @@ JAPL currently has 3 types of declarations:
  
 ### Statements
 
-A statement can be an expression statement, a block statement, a control flow statement or a looping statements.
+A statement can be an expression statement, a block statement, a control flow statement or a looping statement.
 
 ```
 stmt = exprStmt | blockStmt | ifStmt | whileStmt | forStmt | returnStmt | breakStmt | continueStmt
@@ -157,7 +158,7 @@ An assignment is the lowest precedence expression.
 assignExpr = ((identifier, '.')* identifier '=')* orExpression
 ```
 
-An or expression is not only left associative, but also short circuiting (when the left handside is true, do not evaluate the right hand side). If the left hand side is truthy, or expressions evaluate to the left hand side, otherwise the right hand side.
+An or expression is not only left associative, but also short circuiting (when the left handside is true, it doesn't evaluate the right hand side). If the left hand side is truthy, or expressions evaluate to the left hand side, otherwise the right hand side.
 
 ```
 orExpression = andExpression, ('or', andExpression)*
