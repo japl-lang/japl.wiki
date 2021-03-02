@@ -15,4 +15,4 @@ This document is meant to be a specification for the JAPL programming language a
 - [[JAPL type specification]] (TODO)
 
 
-**Last Updated: 28/02/2021 13:10 AM GMT+1**
+**Last Updated: 02/03/2021 8:80 PM GMT+1**
