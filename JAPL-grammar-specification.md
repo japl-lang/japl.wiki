@@ -242,8 +242,8 @@ multiLineString = '"""', ? any character sequence, but '"""' ?, '"""'
 
 Additional considerations:
 
-- multi line strings may contain newlines defined by `\n`.
-- Strings will not contain any other ascii control character (ascii codes 0 to 31) other than newlines in multi line strings. Any such character must raise a compiler error.
+- multi line strings may contain newlines defined by the line feed character `\n`. The carriage return character `\r` may come only before the newline character `\n`, and it is ignored.
+- Strings will not contain any other ascii control character (ascii codes 0 to 31) other than line feeds (or carriage returns preceding line feeds) in multi line strings. Any such character must raise a compiler error.
 - The following string escape sequences must work:
   - `\b` Backspace (hex 08)
   - `\e` Escape (hex 1b)
