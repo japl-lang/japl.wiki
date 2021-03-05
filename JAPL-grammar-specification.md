@@ -20,6 +20,9 @@ Some language concepts are entirely undefined (in this manual) as of now. Some n
 - Named arguments when calling
 - Return, break and continue statements
 - Global or local variable undef/del
+- Generators
+- Iterators
+- Splicing
 
 ## Definitions
 
