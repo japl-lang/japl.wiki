@@ -184,7 +184,7 @@ breakStmt = 'break' ';'
 
 __Note__: The expressions are defined in a way to suit recursive descent parsers. The lowest precedence ones come first.
 
-__Important__: All binary expressions are left associative.
+__Important__: All binary expressions are left associative, unless specified otherwise.
 
 ```
 expression = assignExpr
@@ -294,7 +294,7 @@ unary = unaryOp? exponentiation
 unaryOp = '-' | 'not' | '~'
 ```
 
-Exponentiation. Left associative. Only works on numbers.
+Exponentiation. Right associative. Only works on numbers.
 
 ```
 exponentiation = suffixUnary ('**' suffixUnary)*
