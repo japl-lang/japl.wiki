@@ -12,7 +12,7 @@ Some language concepts are entirely undefined (in this manual) as of now. Some n
 - Global or local variable undef/del
 - Generators
 - Iterators
-- Splicing
+- Slicing
 
 ## Definitions
 
@@ -54,8 +54,8 @@ Important character classes are defined below.
 
 ```
 
-digit = ? 0-9 ?
-letter = ? a-z A-Z ?
+digit = 0-9
+letter = a-z A-Z
 ```
 
 ### The program
@@ -141,12 +141,14 @@ blockStmt = '{' decl* '}'
 ```
 
 An if statement is identified by the `if` keyword. It may also have an `else` clause, identified by the `else` keyword.
+The if statement will execute the statement in its body if the expression evaluates to a truthy value, and will execute
+the body of the else clause (if present) in case it does not:
 
 ```
 ifStmt = 'if' '(' expression ')' statement ('else' statement)?
 ```
 
-A while statement is identified by the `while` keyword.
+A while statement is identified by the `while` keyword. It executes its body as long as the expression enclosed in parentheses evaluates to a truthy value (the condition is checked __before__ each run of the loop):
 
 ```
 whileStmt = 'while' '(' expression ')' statement
@@ -154,13 +156,15 @@ whileStmt = 'while' '(' expression ')' statement
 
 A for statement is identified by the `for` keyword. It has three optional "parameters" (like C for loops), the initializer, the condition and the increment (all of which are optional).
 The initializer is executed at the beginning of the loop and must be a variable declaration. The second parameter is the condition, which is checked at the beginning of every iteration and makes the loop run if it evaluates to a truthy value (a truthy value is a value that is considered to be `true` when converted to a boolean). The third parameter, the increment, is run at the end of every iteration and can be any expression.
+The for loop executes its body as long as its condition evaluates to a truthy value:
 
 ```
 forStmt = 'for' '(' (varDecl | ';') expression ';' expression? ')' statement
 ```
 
-Return statements optionally have a value to return. They must be inside function
-definitions. They can optionally have multiple return values using commas. In this
+Return statements are used to go back to the caller of a function, therefore they are 
+illegal in the top-level code. They can optionally have a value to return.
+They can optionally have multiple return values using commas: in this
 case the return value is a tuple containing all those values. It can also unpack
 tuples and lists using a prefixed asterisk. These can be combined.
 
